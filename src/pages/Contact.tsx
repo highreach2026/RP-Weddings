@@ -1,15 +1,22 @@
 import { useState, type FormEvent } from "react";
-import { CheckCircle2, Mail, MapPin, Phone, Send } from "lucide-react";
+import { CheckCircle2, Mail, MapPin, Phone, Send, Sparkles } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
-import { BRAND, CONTACT_CONTENT } from "@/data/weddings";
+import {
+  BRAND,
+  CONTACT_CONTENT,
+  HELP_US_DECIDE_DESTINATION,
+  INDIA_DESTINATION_GROUPS,
+} from "@/data/weddings";
 
 export default function Contact() {
   const [sent, setSent] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [destination, setDestination] = useState("Udaipur");
+  const [destination, setDestination] = useState(HELP_US_DECIDE_DESTINATION);
   const [message, setMessage] = useState("");
+
+  const isHelpUsDecide = destination === HELP_US_DECIDE_DESTINATION;
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -40,9 +47,19 @@ export default function Contact() {
                   Thank You, {name}
                 </h3>
                 <p className="text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
-                  Your enquiry for <span className="text-foreground">{destination}</span> has
-                  been noted. Our studio will write back to{" "}
-                  <span className="text-foreground">{email}</span> shortly.
+                  {isHelpUsDecide ? (
+                    <>
+                      Your enquiry has been received. Our team will help you shortlist and
+                      finalise the ideal location across India and write back to{" "}
+                      <span className="text-foreground">{email}</span> shortly.
+                    </>
+                  ) : (
+                    <>
+                      Your enquiry for <span className="text-foreground">{destination}</span>{" "}
+                      has been noted. Our studio will write back to{" "}
+                      <span className="text-foreground">{email}</span> shortly.
+                    </>
+                  )}
                 </p>
                 <button
                   type="button"
@@ -51,6 +68,7 @@ export default function Contact() {
                     setName("");
                     setEmail("");
                     setPhone("");
+                    setDestination(HELP_US_DECIDE_DESTINATION);
                     setMessage("");
                   }}
                   className="text-xs uppercase tracking-wider text-primary underline cursor-pointer"
@@ -104,21 +122,45 @@ export default function Contact() {
                   </div>
                   <div>
                     <label className="block text-[11px] uppercase tracking-wider text-muted-foreground mb-1">
-                      Preferred Destination
+                      Preferred Destination (India)
                     </label>
                     <select
                       value={destination}
                       onChange={(e) => setDestination(e.target.value)}
                       className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
                     >
-                      <option value="Udaipur">Udaipur</option>
-                      <option value="Jaipur">Jaipur</option>
-                      <option value="Goa">Goa</option>
-                      <option value="Kerala">Kerala</option>
-                      <option value="Multiple Destinations">Open to Suggestions</option>
+                      <option value={HELP_US_DECIDE_DESTINATION}>
+                        ✨ {HELP_US_DECIDE_DESTINATION}
+                      </option>
+                      {INDIA_DESTINATION_GROUPS.map((group) => (
+                        <optgroup key={group.label} label={group.label}>
+                          {group.locations.map((loc) => (
+                            <option key={loc} value={loc}>
+                              {loc}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                      <option value="Multiple Locations Across India">
+                        Multiple Locations Across India
+                      </option>
                     </select>
                   </div>
                 </div>
+
+                {isHelpUsDecide && (
+                  <div className="rounded-lg border border-border/70 bg-secondary/45 px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-muted-foreground leading-relaxed">
+                    <Sparkles size={15} className="text-primary shrink-0 mt-0.5" />
+                    <p>
+                      <span className="font-medium text-foreground">
+                        Not sure where to fix your event yet?
+                      </span>{" "}
+                      Share your preferred month, guest count, and vibe below — we will
+                      recommend and finalise the best venues &amp; destinations across India for
+                      you.
+                    </p>
+                  </div>
+                )}
 
                 <div>
                   <label className="block text-[11px] uppercase tracking-wider text-muted-foreground mb-1">
@@ -129,7 +171,7 @@ export default function Contact() {
                     rows={4}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Estimated guest count, ideal season/month, and any dream venues..."
+                    placeholder="Estimated guest count, ideal season/month, budget preference, or any ideas for where you'd like to host..."
                     className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary resize-none"
                   />
                 </div>

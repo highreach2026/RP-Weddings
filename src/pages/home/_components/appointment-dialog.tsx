@@ -1,7 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Calendar, CheckCircle2, Sparkles, X } from "lucide-react";
-import { BRAND, CONTACT_CONTENT } from "@/data/weddings";
+import {
+  BRAND,
+  CONTACT_CONTENT,
+  HELP_US_DECIDE_DESTINATION,
+  INDIA_DESTINATION_GROUPS,
+} from "@/data/weddings";
 
 interface AppointmentDialogProps {
   open: boolean;
@@ -17,7 +22,7 @@ export function AppointmentDialog({
   const [submitted, setSubmitted] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [destination, setDestination] = useState("Udaipur");
+  const [destination, setDestination] = useState(HELP_US_DECIDE_DESTINATION);
   const [guests, setGuests] = useState("120–180");
   const [notes, setNotes] = useState("");
 
@@ -158,11 +163,21 @@ export function AppointmentDialog({
                         onChange={(e) => setDestination(e.target.value)}
                         className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
                       >
-                        <option value="Udaipur">Udaipur</option>
-                        <option value="Jaipur">Jaipur</option>
-                        <option value="Goa">Goa</option>
-                        <option value="Kerala">Kerala</option>
-                        <option value="Undecided">Help Us Choose</option>
+                        <option value={HELP_US_DECIDE_DESTINATION}>
+                          ✨ {HELP_US_DECIDE_DESTINATION}
+                        </option>
+                        {INDIA_DESTINATION_GROUPS.map((group) => (
+                          <optgroup key={group.label} label={group.label}>
+                            {group.locations.map((loc) => (
+                              <option key={loc} value={loc}>
+                                {loc}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))}
+                        <option value="Multiple Locations Across India">
+                          Multiple Locations Across India
+                        </option>
                       </select>
                     </div>
                     <div>
