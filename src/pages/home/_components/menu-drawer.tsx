@@ -143,11 +143,11 @@ export function MenuDrawer({ onOpenBudget }: MenuDrawerProps) {
                     <span className="flex items-center gap-1.5 text-primary">
                       {theme === "light" ? (
                         <>
-                          <Sun size={14} /> Ivory Light
+                          <Sun size={14} /> Royal Maroon
                         </>
                       ) : (
                         <>
-                          <Moon size={14} /> Obsidian Dark
+                          <Moon size={14} /> Deep Velvet
                         </>
                       )}
                     </span>

@@ -1,6 +1,9 @@
-import { useRef, useState, type TouchEvent } from "react";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
 import { BRAND, TESTIMONIAL_SLIDES } from "@/data/weddings";
+import { useSwipeAndSweep } from "@/lib/use-interactive-media";
+import { cn } from "@/lib/utils";
 import { PostActions, PostHeader } from "./post-actions";
 
 interface SocialProofHookCardProps {
@@ -9,73 +12,97 @@ interface SocialProofHookCardProps {
 
 export function SocialProofHookCard({ onEnquire }: SocialProofHookCardProps) {
   const [index, setIndex] = useState(0);
-  const touchStartX = useRef<number | null>(null);
+  const [direction, setDirection] = useState(1);
 
   const slide = TESTIMONIAL_SLIDES[index];
   const progressPct = ((index + 1) / TESTIMONIAL_SLIDES.length) * 100;
 
-  const prev = () => setIndex((i) => Math.max(0, i - 1));
-  const next = () => setIndex((i) => Math.min(TESTIMONIAL_SLIDES.length - 1, i + 1));
-
-  const onTouchStart = (e: TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
+  const goTo = (nextIdx: number) => {
+    setDirection(nextIdx >= index ? 1 : -1);
+    setIndex(nextIdx);
   };
 
-  const onTouchEnd = (e: TouchEvent) => {
-    if (touchStartX.current === null) return;
-    const diff = touchStartX.current - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 40) {
-      if (diff > 0) next();
-      else prev();
-    }
-    touchStartX.current = null;
+  const prev = () => {
+    if (index > 0) goTo(index - 1);
   };
+
+  const next = () => {
+    if (index < TESTIMONIAL_SLIDES.length - 1) goTo(index + 1);
+  };
+
+  const { bind, imageStyle, sheenStyle, isDragging } = useSwipeAndSweep({
+    onNext: next,
+    onPrev: prev,
+  });
 
   return (
     <article className="border-b border-border/60 bg-background shadow-sm mb-2">
-      <PostHeader subtitle="What Our Couples Say" />
+      <PostHeader subtitle="Words That Stay With Us." />
 
       <div
-        className="relative select-none overflow-hidden bg-neutral-950 text-white"
+        className={cn(
+          "relative select-none overflow-hidden bg-neutral-950 text-white touch-pan-y",
+          isDragging ? "cursor-grabbing" : "cursor-grab"
+        )}
         style={{ aspectRatio: "4 / 5" }}
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
+        {...bind}
       >
-        <img
-          src={slide.image}
-          alt={slide.couple}
-          className="absolute inset-0 w-full h-full object-cover transition-opacity duration-500"
-        />
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={slide.id}
+            initial={{ opacity: 0.35, x: direction * 36 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0.35, x: direction * -36 }}
+            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-0"
+          >
+            <img
+              src={slide.image}
+              alt={slide.couple}
+              draggable={false}
+              style={imageStyle}
+              className="w-full h-full object-cover will-change-transform"
+            />
+          </motion.div>
+        </AnimatePresence>
+
+        <div className="pointer-events-none absolute inset-0 z-10" style={sheenStyle} />
+
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 z-10"
           style={{
             background:
-              "linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.2) 35%, rgba(0,0,0,0.78) 72%, rgba(0,0,0,0.94) 100%)",
+              "linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.18) 35%, rgba(36,5,8,0.8) 72%, rgba(36,5,8,0.96) 100%)",
           }}
         />
 
         {/* Top progress bar */}
         <div className="absolute top-0 left-0 right-0 h-0.5 bg-white/15 z-20">
           <div
-            className="h-full transition-all duration-300"
-            style={{ width: `${progressPct}%`, backgroundColor: "oklch(0.78 0.1 75)" }}
+            className="h-full bg-[#f6f3e4] transition-all duration-300"
+            style={{ width: `${progressPct}%` }}
           />
         </div>
 
-        {/* Slide count */}
-        <div className="absolute top-3 right-3 z-20 rounded-sm bg-black/50 px-2 py-0.5 text-[10px] tracking-widest uppercase text-white/90">
-          {index + 1}/{TESTIMONIAL_SLIDES.length}
+        {/* Top label + count */}
+        <div className="absolute top-3 left-4 right-4 z-20 flex items-center justify-between">
+          <span className="text-[10px] uppercase tracking-[0.22em] text-[#f6f3e4]/90 bg-black/45 px-2.5 py-0.5 rounded-full">
+            Testimonials
+          </span>
+          <div className="rounded-sm bg-black/50 px-2 py-0.5 text-[10px] tracking-widest uppercase text-white/90">
+            {index + 1}/{TESTIMONIAL_SLIDES.length}
+          </div>
         </div>
 
         {/* Quote content */}
-        <div className="absolute inset-x-0 bottom-0 z-10 p-6 space-y-3">
-          <Quote className="w-7 h-7 text-amber-300/80" />
+        <div className="absolute inset-x-0 bottom-0 z-20 p-6 space-y-3">
+          <Quote className="w-7 h-7 text-[#f6f3e4]/80" />
           <p className="text-lg sm:text-xl font-serif italic leading-relaxed text-white">
             “{slide.quote}”
           </p>
           <div className="pt-2 border-t border-white/15 flex items-center justify-between">
             <div>
-              <p className="text-sm font-semibold tracking-wide text-amber-200">
+              <p className="text-sm font-semibold tracking-wide text-[#f6f3e4]">
                 {slide.couple}
               </p>
               <p className="text-xs text-white/75">
@@ -107,15 +134,15 @@ export function SocialProofHookCard({ onEnquire }: SocialProofHookCardProps) {
       </div>
 
       <PostActions
-        shareTitle={`${BRAND.name} Couple Testimonials`}
+        shareTitle={`${BRAND.name} — Words That Stay With Us`}
         shareText={`"${slide.quote}" — ${slide.couple}`}
         onEnquire={onEnquire}
       />
 
       <div className="px-4 pb-5">
         <p className="text-sm text-muted-foreground leading-relaxed">
-          Swipe through notes from families who trusted {BRAND.name} across London, New York,
-          and Singapore.
+          <span className="font-semibold text-foreground">Words That Stay With Us.</span> The
+          most beautiful celebrations are remembered through the people who experienced them.
         </p>
       </div>
     </article>

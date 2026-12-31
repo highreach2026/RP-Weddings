@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -20,6 +20,7 @@ export function StoryModal({
   onNextHighlight,
 }: StoryModalProps) {
   const [slideIndex, setSlideIndex] = useState(0);
+  const dragStartX = useRef<number | null>(null);
 
   const highlight = activeIndex !== null ? highlights[activeIndex] : null;
 
@@ -59,6 +60,22 @@ export function StoryModal({
     }
   };
 
+  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("a")) return;
+    dragStartX.current = e.clientX;
+  };
+
+  const handlePointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    if (dragStartX.current === null) return;
+    const dx = e.clientX - dragStartX.current;
+    dragStartX.current = null;
+    if (Math.abs(dx) >= 42) {
+      if (dx < 0) handleNextSlide();
+      else handlePrevSlide();
+    }
+  };
+
   return (
     <AnimatePresence>
       <motion.div
@@ -67,7 +84,11 @@ export function StoryModal({
         exit={{ opacity: 0 }}
         className="fixed inset-0 z-50 bg-black/92 flex items-center justify-center p-0 sm:p-4"
       >
-        <div className="relative w-full max-w-[430px] h-full sm:h-[86vh] sm:rounded-2xl overflow-hidden bg-neutral-950 text-white flex flex-col">
+        <div
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
+          className="relative w-full max-w-[430px] h-full sm:h-[86vh] sm:rounded-2xl overflow-hidden bg-neutral-950 text-white flex flex-col select-none"
+        >
           {/* Progress bars */}
           <div className="absolute top-3 left-3 right-3 z-20 flex gap-1.5">
             {slides.map((_, idx) => (

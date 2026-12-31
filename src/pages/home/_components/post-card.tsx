@@ -1,6 +1,8 @@
-import { useRef, useState, type TouchEvent } from "react";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type WeddingPost } from "@/data/weddings";
+import { useSwipeAndSweep } from "@/lib/use-interactive-media";
 import { cn } from "@/lib/utils";
 import { PostActions, PostHeader } from "./post-actions";
 
@@ -11,28 +13,29 @@ interface PostCardProps {
 
 export function PostCard({ post, onEnquire }: PostCardProps) {
   const [slideIdx, setSlideIdx] = useState(0);
+  const [direction, setDirection] = useState(1);
   const [expanded, setExpanded] = useState(false);
-  const touchStartX = useRef<number | null>(null);
 
   const total = post.images.length;
   const activeImage = post.images[slideIdx];
 
-  const prev = () => setSlideIdx((i) => Math.max(0, i - 1));
-  const next = () => setSlideIdx((i) => Math.min(total - 1, i + 1));
-
-  const handleTouchStart = (e: TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
+  const goTo = (idx: number) => {
+    setDirection(idx >= slideIdx ? 1 : -1);
+    setSlideIdx(idx);
   };
 
-  const handleTouchEnd = (e: TouchEvent) => {
-    if (touchStartX.current === null) return;
-    const delta = touchStartX.current - e.changedTouches[0].clientX;
-    if (Math.abs(delta) > 40) {
-      if (delta > 0) next();
-      else prev();
-    }
-    touchStartX.current = null;
+  const prev = () => {
+    if (slideIdx > 0) goTo(slideIdx - 1);
   };
+
+  const next = () => {
+    if (slideIdx < total - 1) goTo(slideIdx + 1);
+  };
+
+  const { bind, imageStyle, sheenStyle, isDragging } = useSwipeAndSweep({
+    onNext: next,
+    onPrev: prev,
+  });
 
   return (
     <article
@@ -42,26 +45,43 @@ export function PostCard({ post, onEnquire }: PostCardProps) {
       <PostHeader subtitle={`${post.location} · ${post.subtitle}`} />
 
       <div
-        className="relative group bg-black overflow-hidden select-none"
+        className={cn(
+          "relative group bg-black overflow-hidden select-none touch-pan-y",
+          total > 1 ? (isDragging ? "cursor-grabbing" : "cursor-grab") : ""
+        )}
         style={{ aspectRatio: post.aspectRatio ?? "4 / 5" }}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
+        {...bind}
       >
-        <img
-          src={activeImage.url}
-          alt={activeImage.alt}
-          className="w-full h-full object-cover transition-transform duration-500"
-        />
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={activeImage.url}
+            initial={{ opacity: 0.4, x: direction * 36 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0.4, x: direction * -36 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full h-full"
+          >
+            <img
+              src={activeImage.url}
+              alt={activeImage.alt}
+              draggable={false}
+              style={imageStyle}
+              className="w-full h-full object-cover will-change-transform"
+            />
+          </motion.div>
+        </AnimatePresence>
+
+        <div className="pointer-events-none absolute inset-0 z-10" style={sheenStyle} />
 
         {activeImage.caption && (
-          <div className="absolute bottom-3 left-3 z-10 rounded-full bg-black/55 backdrop-blur-xs px-3 py-1 text-[11px] text-white/95">
+          <div className="absolute bottom-3 left-3 z-20 rounded-full bg-black/55 backdrop-blur-xs px-3 py-1 text-[11px] text-[#f6f3e4]">
             {activeImage.caption}
           </div>
         )}
 
         {total > 1 && (
           <>
-            <div className="absolute top-3 right-3 bg-black/55 text-white text-[10px] tracking-widest uppercase px-2 py-0.5 rounded-sm z-10">
+            <div className="absolute top-3 right-3 bg-black/55 text-[#f6f3e4] text-[10px] tracking-widest uppercase px-2 py-0.5 rounded-sm z-20">
               {slideIdx + 1}/{total}
             </div>
 
@@ -70,7 +90,7 @@ export function PostCard({ post, onEnquire }: PostCardProps) {
                 type="button"
                 onClick={prev}
                 aria-label="Previous photo"
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/45 text-white flex items-center justify-center opacity-85 hover:bg-black/70 transition-opacity cursor-pointer z-10"
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/45 text-white flex items-center justify-center opacity-85 hover:bg-black/75 transition-opacity cursor-pointer z-20"
               >
                 <ChevronLeft size={18} />
               </button>
@@ -81,23 +101,23 @@ export function PostCard({ post, onEnquire }: PostCardProps) {
                 type="button"
                 onClick={next}
                 aria-label="Next photo"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/45 text-white flex items-center justify-center opacity-85 hover:bg-black/70 transition-opacity cursor-pointer z-10"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/45 text-white flex items-center justify-center opacity-85 hover:bg-black/75 transition-opacity cursor-pointer z-20"
               >
                 <ChevronRight size={18} />
               </button>
             )}
 
-            <div className="absolute bottom-3 right-3 flex items-center gap-1.5 z-10">
+            <div className="absolute bottom-3 right-3 flex items-center gap-1.5 z-20">
               {post.images.map((_, idx) => (
                 <button
                   key={idx}
                   type="button"
-                  onClick={() => setSlideIdx(idx)}
+                  onClick={() => goTo(idx)}
                   aria-label={`View slide ${idx + 1}`}
                   className={cn(
                     "rounded-full transition-all cursor-pointer",
                     idx === slideIdx
-                      ? "w-4 h-1.5 bg-white"
+                      ? "w-4 h-1.5 bg-[#f6f3e4]"
                       : "w-1.5 h-1.5 bg-white/45 hover:bg-white/75"
                   )}
                 />
@@ -133,7 +153,7 @@ export function PostCard({ post, onEnquire }: PostCardProps) {
         <button
           type="button"
           onClick={() => setExpanded((prevState) => !prevState)}
-          className="text-xs mt-1 cursor-pointer transition-colors text-foreground/55 hover:text-foreground"
+          className="text-xs mt-1 cursor-pointer transition-colors text-foreground/65 hover:text-foreground"
         >
           {expanded ? "Show less" : "... more"}
         </button>

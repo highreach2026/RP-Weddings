@@ -8,15 +8,15 @@ export default function Testimonials() {
       {({ openAppointment }) => (
         <div className="px-4 py-6 space-y-6">
           <div className="space-y-1">
-            <p className="text-[10px] uppercase tracking-[0.22em] text-primary">
-              Verified Family Stories
+            <p className="text-[10px] uppercase tracking-[0.24em] text-primary">
+              Testimonials
             </p>
-            <h2 className="text-2xl font-serif font-semibold text-foreground">
-              Words From Our Couples
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Celebrations crafted for families travelling from the UK, USA, Singapore, and
-              across India.
+            <h1 className="text-3xl font-serif font-semibold text-foreground">
+              Words That Stay With Us.
+            </h1>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              The most beautiful celebrations are remembered through the people who experienced
+              them.
             </p>
           </div>
 
@@ -50,15 +50,18 @@ export default function Testimonials() {
           </div>
 
           <div className="rounded-xl border border-border bg-secondary/40 p-5 text-center space-y-3">
-            <h3 className="text-lg font-serif font-semibold">
-              Ready to Write Your Celebration Story?
+            <h3 className="text-xl font-serif font-semibold">
+              Every Great Love Story Deserves A Celebration.
             </h3>
+            <p className="text-xs text-muted-foreground">
+              Let&apos;s create yours together with {BRAND.name}.
+            </p>
             <button
               type="button"
               onClick={() => openAppointment(`${BRAND.name} Consultation`)}
-              className="rounded-full bg-primary text-primary-foreground px-6 py-2.5 text-xs uppercase tracking-[0.18em] hover:opacity-90 cursor-pointer"
+              className="rounded-full bg-primary text-primary-foreground px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] hover:opacity-90 cursor-pointer"
             >
-              Schedule a Discovery Call
+              Let&apos;s Plan Your Wedding
             </button>
           </div>
         </div>

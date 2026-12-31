@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, Calendar } from "lucide-react";
-import { assetUrl, BRAND, HERO_STATS } from "@/data/weddings";
+import { BRAND, HERO_CONTENT, HERO_STATS } from "@/data/weddings";
+import { useSwipeAndSweep } from "@/lib/use-interactive-media";
 import { PostActions, PostHeader } from "./post-actions";
 
 interface HeroHookCardProps {
@@ -9,27 +10,40 @@ interface HeroHookCardProps {
 }
 
 export function HeroHookCard({ onBookClick }: HeroHookCardProps) {
+  const { bind, imageStyle, sheenStyle } = useSwipeAndSweep({
+    onNext: () => {},
+    onPrev: () => {},
+  });
+
   return (
     <article className="border-b border-border/60 bg-background shadow-sm mb-2">
-      <PostHeader subtitle="India's Premier Destination Wedding Specialists" />
+      <PostHeader subtitle="Luxury Destination Wedding Planners" />
 
-      <div className="relative overflow-hidden" style={{ aspectRatio: "9 / 16" }}>
+      <div
+        className="relative overflow-hidden select-none bg-black"
+        style={{ aspectRatio: "9 / 16" }}
+        {...bind}
+      >
         <img
-          src={assetUrl("/images/udaipur-mandap.jpg")}
-          alt="Luxury destination wedding in India"
-          className="w-full h-full object-cover"
+          src={HERO_CONTENT.image}
+          alt={HERO_CONTENT.imageAlt}
+          draggable={false}
+          style={imageStyle}
+          className="w-full h-full object-cover will-change-transform"
         />
 
+        <div className="pointer-events-none absolute inset-0 z-10" style={sheenStyle} />
+
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 z-10"
           style={{
             background:
-              "linear-gradient(to bottom, oklch(0 0 0 / 0.62) 0%, oklch(0 0 0 / 0.18) 32%, oklch(0 0 0 / 0.52) 64%, oklch(0 0 0 / 0.90) 100%)",
+              "linear-gradient(to bottom, rgba(25,4,6,0.52) 0%, rgba(25,4,6,0.12) 34%, rgba(35,6,9,0.55) 66%, rgba(35,6,9,0.93) 100%)",
           }}
         />
 
         <div
-          className="absolute inset-0 opacity-[0.03]"
+          className="absolute inset-0 opacity-[0.03] z-10"
           style={{
             backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)",
             backgroundSize: "24px 24px",
@@ -40,14 +54,14 @@ export function HeroHookCard({ onBookClick }: HeroHookCardProps) {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="absolute inset-0 flex flex-col justify-between p-6 text-white"
+          className="absolute inset-0 z-20 flex flex-col justify-between p-6 text-white"
         >
           <div className="pt-2">
             <span
-              className="inline-block text-[10px] uppercase tracking-[0.28em] px-3 py-1 rounded-full border border-amber-300/40 bg-black/35 backdrop-blur-sm"
-              style={{ color: "oklch(0.84 0.09 75)" }}
+              className="inline-block text-[10px] uppercase tracking-[0.28em] px-3 py-1 rounded-full border border-[#f6f3e4]/35 bg-black/35 backdrop-blur-sm"
+              style={{ color: "#f6f3e4" }}
             >
-              Udaipur · Jaipur · Goa · Kerala
+              {HERO_CONTENT.badge}
             </span>
           </div>
 
@@ -55,26 +69,25 @@ export function HeroHookCard({ onBookClick }: HeroHookCardProps) {
             <div className="space-y-2">
               <p
                 className="text-2xl sm:text-3xl leading-none"
-                style={{ fontFamily: "var(--font-script)", color: "oklch(0.84 0.1 75)" }}
+                style={{ fontFamily: "var(--font-script)", color: "#f6f3e4" }}
               >
-                Timeless Indian Celebrations
+                {HERO_CONTENT.scriptEyebrow}
               </p>
-              <h2 className="text-3xl sm:text-4xl font-serif font-semibold leading-[1.12] tracking-wide">
-                Heritage Palaces. Personal Planning. Zero Surprises.
-              </h2>
-              <p className="text-sm text-white/80 leading-relaxed max-w-md">
-                {BRAND.name} curates unhurried, deeply personal multi-day celebrations for
-                couples across India and around the world.
+              <h1 className="text-4xl sm:text-5xl font-serif font-semibold leading-[1.08] tracking-wide">
+                {HERO_CONTENT.headline}
+              </h1>
+              <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-md">
+                {HERO_CONTENT.description}
               </p>
             </div>
 
-            <div className="grid grid-cols-4 gap-2 py-3 border-y border-white/15">
+            <div className="grid grid-cols-4 gap-2 py-3 border-y border-[#f6f3e4]/20">
               {HERO_STATS.map((stat) => (
                 <div key={stat.label} className="text-center">
-                  <p className="text-lg sm:text-xl font-serif font-semibold text-amber-200">
+                  <p className="text-lg sm:text-xl font-serif font-semibold text-[#f6f3e4]">
                     {stat.value}
                   </p>
-                  <p className="text-[9px] uppercase tracking-[0.16em] text-white/70">
+                  <p className="text-[9px] uppercase tracking-[0.14em] text-white/75">
                     {stat.label}
                   </p>
                 </div>
@@ -85,15 +98,15 @@ export function HeroHookCard({ onBookClick }: HeroHookCardProps) {
               <button
                 type="button"
                 onClick={onBookClick}
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-md bg-amber-200 text-neutral-950 px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] hover:bg-amber-100 transition-colors cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-2 rounded-md bg-[#f6f3e4] text-[#811419] px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] hover:bg-white transition-colors cursor-pointer"
               >
-                <Calendar size={14} /> Book a Private Call
+                <Calendar size={14} /> {HERO_CONTENT.primaryCta}
               </button>
               <Link
                 to="/gallery"
-                className="inline-flex items-center justify-center gap-2 rounded-md border border-white/35 bg-black/30 backdrop-blur-sm px-5 py-3 text-xs font-medium uppercase tracking-[0.18em] text-white hover:bg-white/10 transition-colors"
+                className="inline-flex items-center justify-center gap-2 rounded-md border border-[#f6f3e4]/45 bg-black/35 backdrop-blur-sm px-5 py-3 text-xs font-medium uppercase tracking-[0.18em] text-[#f6f3e4] hover:bg-[#f6f3e4]/15 transition-colors"
               >
-                Explore Portfolio <ArrowRight size={14} />
+                {HERO_CONTENT.secondaryCta} <ArrowRight size={14} />
               </Link>
             </div>
           </div>
@@ -101,16 +114,15 @@ export function HeroHookCard({ onBookClick }: HeroHookCardProps) {
       </div>
 
       <PostActions
-        shareTitle={`${BRAND.name} — Luxury Destination Weddings`}
-        shareText="Explore bespoke destination weddings in Udaipur, Jaipur, Goa & Kerala with RP Weddings."
+        shareTitle={`${BRAND.name} — ${HERO_CONTENT.headline}`}
+        shareText={HERO_CONTENT.description}
         onEnquire={onBookClick}
       />
 
       <div className="px-4 pb-5">
         <p className="text-sm text-muted-foreground leading-relaxed">
-          <span className="font-semibold text-foreground">{BRAND.handle}</span> Taking on only 8
-          handpicked weddings each year so every palace buyout, floral arch, and guest arrival
-          receives our undivided attention.
+          <span className="font-semibold text-foreground">{BRAND.handle}</span>{" "}
+          {HERO_CONTENT.footerNote}
         </p>
       </div>
     </article>

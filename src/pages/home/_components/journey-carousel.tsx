@@ -1,6 +1,8 @@
-import { useRef, useState, type TouchEvent } from "react";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BRAND, JOURNEY_SLIDES } from "@/data/weddings";
+import { useSwipeAndSweep } from "@/lib/use-interactive-media";
 import { cn } from "@/lib/utils";
 import { PostActions, PostHeader } from "./post-actions";
 
@@ -10,69 +12,84 @@ interface JourneyCarouselProps {
 
 export function JourneyCarousel({ onEnquire }: JourneyCarouselProps) {
   const [stepIndex, setStepIndex] = useState(0);
-  const touchStartX = useRef<number | null>(null);
+  const [direction, setDirection] = useState(1);
 
   const slide = JOURNEY_SLIDES[stepIndex];
   const progress = ((stepIndex + 1) / JOURNEY_SLIDES.length) * 100;
 
-  const prev = () => setStepIndex((i) => Math.max(0, i - 1));
-  const next = () => setStepIndex((i) => Math.min(JOURNEY_SLIDES.length - 1, i + 1));
-
-  const onTouchStart = (e: TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
+  const goTo = (nextIdx: number) => {
+    setDirection(nextIdx >= stepIndex ? 1 : -1);
+    setStepIndex(nextIdx);
   };
 
-  const onTouchEnd = (e: TouchEvent) => {
-    if (touchStartX.current === null) return;
-    const diff = touchStartX.current - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 40) {
-      if (diff > 0) next();
-      else prev();
-    }
-    touchStartX.current = null;
+  const prev = () => {
+    if (stepIndex > 0) goTo(stepIndex - 1);
   };
+
+  const next = () => {
+    if (stepIndex < JOURNEY_SLIDES.length - 1) goTo(stepIndex + 1);
+  };
+
+  const { bind, imageStyle, sheenStyle, isDragging } = useSwipeAndSweep({
+    onNext: next,
+    onPrev: prev,
+  });
 
   return (
     <article className="border-b border-border/60 bg-background shadow-sm mb-2">
-      <PostHeader subtitle="How We Plan Together · 4 Stages" />
+      <PostHeader subtitle="Our Process · From First Hello To Forever." />
 
       <div
-        className="relative select-none overflow-hidden text-white"
-        style={{
-          aspectRatio: "4 / 5",
-          background:
-            "linear-gradient(135deg, oklch(0.14 0.02 60), oklch(0.10 0.01 50))",
-        }}
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
+        className={cn(
+          "relative select-none overflow-hidden text-white bg-black touch-pan-y",
+          isDragging ? "cursor-grabbing" : "cursor-grab"
+        )}
+        style={{ aspectRatio: "4 / 5" }}
+        {...bind}
       >
-        <img
-          src={slide.image}
-          alt={slide.title}
-          className="absolute inset-0 w-full h-full object-cover opacity-55 transition-all duration-500"
-        />
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={slide.step}
+            initial={{ opacity: 0.35, x: direction * 36 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0.35, x: direction * -36 }}
+            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-0"
+          >
+            <img
+              src={slide.image}
+              alt={slide.title}
+              draggable={false}
+              style={imageStyle}
+              className="w-full h-full object-cover opacity-70 will-change-transform"
+            />
+          </motion.div>
+        </AnimatePresence>
+
+        <div className="pointer-events-none absolute inset-0 z-10" style={sheenStyle} />
+
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 z-10"
           style={{
             background:
-              "linear-gradient(to bottom, oklch(0.08 0.02 60 / 0.72) 0%, oklch(0.08 0.02 60 / 0.35) 38%, oklch(0.08 0.02 60 / 0.65) 68%, oklch(0.08 0.02 60 / 0.92) 100%)",
+              "linear-gradient(to bottom, rgba(36,5,8,0.72) 0%, rgba(36,5,8,0.28) 38%, rgba(36,5,8,0.72) 68%, rgba(36,5,8,0.95) 100%)",
           }}
         />
 
-        <div className="absolute top-0 left-0 right-0 h-0.5 bg-white/10 z-20">
+        <div className="absolute top-0 left-0 right-0 h-0.5 bg-white/15 z-20">
           <div
-            className="h-full transition-all duration-300"
-            style={{ width: `${progress}%`, backgroundColor: "oklch(0.75 0.1 75)" }}
+            className="h-full bg-[#f6f3e4] transition-all duration-300"
+            style={{ width: `${progress}%` }}
           />
         </div>
 
-        <div className="relative z-10 h-full flex flex-col justify-between p-6">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-xs tracking-widest text-amber-300">
-              STAGE {slide.step} / 0{JOURNEY_SLIDES.length}
+        <div className="relative z-20 h-full flex flex-col justify-between p-6">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-xs tracking-widest text-[#f6f3e4]">
+              STEP {slide.step} / 0{JOURNEY_SLIDES.length}
             </span>
             {slide.highlight && (
-              <span className="text-[10px] uppercase tracking-[0.18em] px-2.5 py-1 rounded-full bg-white/10 border border-white/20">
+              <span className="text-[10px] uppercase tracking-[0.18em] px-2.5 py-1 rounded-full bg-black/35 border border-[#f6f3e4]/25 text-[#f6f3e4]">
                 {slide.highlight}
               </span>
             )}
@@ -80,10 +97,10 @@ export function JourneyCarousel({ onEnquire }: JourneyCarouselProps) {
 
           <div className="space-y-4">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.22em] text-amber-300/90 mb-1">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-amber-200 mb-1">
                 {slide.eyebrow}
               </p>
-              <h2 className="text-2xl sm:text-3xl font-serif font-semibold leading-snug">
+              <h2 className="text-3xl font-serif font-semibold leading-snug">
                 {slide.title}
               </h2>
             </div>
@@ -96,11 +113,11 @@ export function JourneyCarousel({ onEnquire }: JourneyCarouselProps) {
                   <button
                     key={s.step}
                     type="button"
-                    onClick={() => setStepIndex(idx)}
-                    aria-label={`Go to stage ${s.step}`}
+                    onClick={() => goTo(idx)}
+                    aria-label={`Go to step ${s.step}`}
                     className={cn(
                       "h-1.5 rounded-full transition-all cursor-pointer",
-                      idx === stepIndex ? "w-5 bg-amber-300" : "w-1.5 bg-white/40"
+                      idx === stepIndex ? "w-5 bg-[#f6f3e4]" : "w-1.5 bg-white/40"
                     )}
                   />
                 ))}
@@ -110,7 +127,7 @@ export function JourneyCarousel({ onEnquire }: JourneyCarouselProps) {
                   type="button"
                   onClick={prev}
                   disabled={stepIndex === 0}
-                  aria-label="Previous stage"
+                  aria-label="Previous step"
                   className="w-8 h-8 rounded-full border border-white/25 bg-black/40 flex items-center justify-center disabled:opacity-35 hover:bg-white/15 cursor-pointer"
                 >
                   <ChevronLeft size={16} />
@@ -119,7 +136,7 @@ export function JourneyCarousel({ onEnquire }: JourneyCarouselProps) {
                   type="button"
                   onClick={next}
                   disabled={stepIndex === JOURNEY_SLIDES.length - 1}
-                  aria-label="Next stage"
+                  aria-label="Next step"
                   className="w-8 h-8 rounded-full border border-white/25 bg-black/40 flex items-center justify-center disabled:opacity-35 hover:bg-white/15 cursor-pointer"
                 >
                   <ChevronRight size={16} />
@@ -131,15 +148,18 @@ export function JourneyCarousel({ onEnquire }: JourneyCarouselProps) {
       </div>
 
       <PostActions
-        shareTitle={`${BRAND.name} Planning Journey`}
-        shareText="Discover our 4-stage destination wedding planning process at RP Weddings."
+        shareTitle={`${BRAND.name} — From First Hello To Forever`}
+        shareText="Beautifully Planned. Effortlessly Celebrated — discover our 4-step wedding process at RP Weddings."
         onEnquire={onEnquire}
       />
 
       <div className="px-4 pb-5">
         <p className="text-sm text-muted-foreground leading-relaxed">
-          From venue shortlisting to the final departure transfer — a structured, calm journey
-          built around your family.
+          <span className="font-semibold text-foreground">
+            Beautifully Planned. Effortlessly Celebrated.
+          </span>{" "}
+          Swipe or drag through our four thoughtful stages — from our very first conversation to
+          celebrating forever.
         </p>
       </div>
     </article>

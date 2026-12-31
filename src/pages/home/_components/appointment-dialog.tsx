@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Calendar, CheckCircle2, Sparkles, X } from "lucide-react";
-import { BRAND } from "@/data/weddings";
+import { BRAND, CONTACT_CONTENT } from "@/data/weddings";
 
 interface AppointmentDialogProps {
   open: boolean;
@@ -100,13 +100,17 @@ export function AppointmentDialog({
                       id="appointment-dialog-title"
                       className="text-2xl font-serif font-semibold text-foreground"
                     >
-                      Plan With {BRAND.name}
+                      {CONTACT_CONTENT.dialogHeading}
                     </h3>
-                    {contextLabel && (
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Regarding: <span className="text-foreground">{contextLabel}</span>
-                      </p>
-                    )}
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {contextLabel ? (
+                        <>
+                          Regarding: <span className="text-foreground">{contextLabel}</span>
+                        </>
+                      ) : (
+                        CONTACT_CONTENT.dialogSubtitle
+                      )}
+                    </p>
                   </div>
                   <img
                     src={BRAND.logo}

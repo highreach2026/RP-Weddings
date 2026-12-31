@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Mail, MapPin, Phone, Send } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
-import { BRAND } from "@/data/weddings";
+import { BRAND, CONTACT_CONTENT } from "@/data/weddings";
 
 export default function Contact() {
   const [sent, setSent] = useState(false);
@@ -21,15 +21,14 @@ export default function Contact() {
       {() => (
         <div className="px-4 py-6 space-y-6">
           <div className="space-y-1">
-            <p className="text-[10px] uppercase tracking-[0.22em] text-primary">
-              Start Your Journey
+            <p className="text-[10px] uppercase tracking-[0.24em] text-primary">
+              {CONTACT_CONTENT.eyebrow}
             </p>
-            <h2 className="text-2xl font-serif font-semibold text-foreground">
-              Contact {BRAND.name}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Share your vision, preferred months, and approximate guest count. Our planning
-              directors respond within 24 hours.
+            <h1 className="text-3xl font-serif font-semibold text-foreground">
+              {CONTACT_CONTENT.heading}
+            </h1>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              {CONTACT_CONTENT.subtitle}
             </p>
           </div>
 

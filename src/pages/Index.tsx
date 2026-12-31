@@ -1,15 +1,19 @@
 import { useCallback, useState } from "react";
 import { motion } from "framer-motion";
 import { PageShell } from "@/components/page-shell";
-import { FEED_POSTS, HIGHLIGHTS } from "@/data/weddings";
+import { FEED_POSTS, HIGHLIGHTS, MICROCOPY } from "@/data/weddings";
+import { AboutUsCard } from "./home/_components/about-us-card";
 import { BudgetEstimatorCard } from "./home/_components/budget-estimator-card";
 import { DifferenceCard } from "./home/_components/difference-card";
+import { EditorialDivider } from "./home/_components/editorial-divider";
 import { FaqSection } from "./home/_components/faq-section";
+import { FinalCtaCard } from "./home/_components/final-cta-card";
 import { HeroHookCard } from "./home/_components/hero-hook-card";
 import { HighlightRow } from "./home/_components/highlight-row";
 import { JourneyCarousel } from "./home/_components/journey-carousel";
 import { PackagesCard } from "./home/_components/packages-card";
 import { PostCard } from "./home/_components/post-card";
+import { ServicesCard } from "./home/_components/services-card";
 import { SocialProofHookCard } from "./home/_components/social-proof-hook-card";
 import { StoryModal } from "./home/_components/story-modal";
 
@@ -58,16 +62,24 @@ export default function Index() {
             />
           </motion.div>
 
-          <HeroHookCard onBookClick={() => openAppointment("Private Wedding Consultation")} />
+          <HeroHookCard onBookClick={() => openAppointment("Plan Your Wedding")} />
 
-          <SocialProofHookCard onEnquire={() => openAppointment("Couple Stories Enquiry")} />
+          <EditorialDivider phrase={MICROCOPY.transition} label="About Us" />
+
+          <AboutUsCard onPlanClick={() => openAppointment("About RP Weddings Consultation")} />
+
+          <EditorialDivider phrase={MICROCOPY.services} label="Our Services" />
+
+          <ServicesCard onEnquire={(service) => openAppointment(`Service: ${service}`)} />
 
           <PostCard
             post={FEED_POSTS[0]}
             onEnquire={(heading) => openAppointment(heading)}
           />
 
-          <JourneyCarousel onEnquire={() => openAppointment("4-Stage Planning Journey")} />
+          <JourneyCarousel onEnquire={() => openAppointment("Our 4-Step Wedding Process")} />
+
+          <EditorialDivider phrase={MICROCOPY.imageBanner} label="Signature Celebrations" />
 
           <PostCard
             post={FEED_POSTS[1]}
@@ -75,7 +87,7 @@ export default function Index() {
           />
 
           <DifferenceCard
-            onBookAppointment={() => openAppointment("The RP Weddings Difference")}
+            onBookAppointment={() => openAppointment("Why Choose RP Weddings")}
           />
 
           <PostCard
@@ -83,10 +95,9 @@ export default function Index() {
             onEnquire={(heading) => openAppointment(heading)}
           />
 
-          <BudgetEstimatorCard
-            onOpenEstimator={openBudget}
-            onEnquire={() => openAppointment("Wedding Budget Enquiry")}
-          />
+          <SocialProofHookCard onEnquire={() => openAppointment("Couple Stories Enquiry")} />
+
+          <EditorialDivider phrase={MICROCOPY.gallery} label="Our Wedding Gallery" />
 
           <PackagesCard onEnquire={(label) => openAppointment(label)} />
 
@@ -95,7 +106,16 @@ export default function Index() {
             onEnquire={(heading) => openAppointment(heading)}
           />
 
+          <BudgetEstimatorCard
+            onOpenEstimator={openBudget}
+            onEnquire={() => openAppointment("Wedding Budget Enquiry")}
+          />
+
           <FaqSection />
+
+          <EditorialDivider phrase={MICROCOPY.contact} label="Begin Forever" />
+
+          <FinalCtaCard onPlanWedding={() => openAppointment("Let's Plan Your Wedding")} />
 
           <StoryModal
             highlights={HIGHLIGHTS}
