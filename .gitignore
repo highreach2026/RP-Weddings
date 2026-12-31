@@ -33,3 +33,10 @@ dist-ssr
 
 # TypeScript cache
 *.tsbuildinfo
+
+# Raw client photo dumps & source archives (web-optimized JPEGs live in public/images/)
+23 DEC RAMADA/
+24 DEC CAKOLAS/
+For web/
+*.zip
+

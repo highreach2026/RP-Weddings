@@ -3,7 +3,13 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
 import { GALLERY_ITEMS, MICROCOPY } from "@/data/weddings";
 
-const CATEGORIES = ["All", "Udaipur", "Jaipur", "Goa", "Décor & Details"] as const;
+const CATEGORIES = [
+  "All",
+  "Crimson & Gold",
+  "Cakolas Pavilion",
+  "Ramada Mehendi",
+  "Pastel & Details",
+] as const;
 
 export default function Gallery() {
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("All");

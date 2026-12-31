@@ -28,8 +28,8 @@ export function PackagesCard({ onEnquire }: PackagesCardProps) {
         {...bind}
       >
         <img
-          src={assetUrl("/images/reception-gala.jpg")}
-          alt="Candlelit destination wedding palace reception gala"
+          src={assetUrl("/images/cakolas-grand-aisle.jpg")}
+          alt="Grand ivory and gold candlelit wedding aisle by RP Weddings"
           draggable={false}
           style={imageStyle}
           className="absolute inset-0 w-full h-full object-cover will-change-transform"
