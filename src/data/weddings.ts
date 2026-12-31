@@ -119,7 +119,7 @@ export const BRAND = {
   address: "Ulsoor, 1st Floor, Bangalore - 560063",
 };
 
-export const HELP_US_DECIDE_DESTINATION = "Help us decide where to host our event";
+export const HELP_US_DECIDE_DESTINATION = "Help us decide where to host your event";
 
 export const INDIA_DESTINATION_GROUPS: { label: string; locations: string[] }[] = [
   {

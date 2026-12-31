@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Calculator, Sparkles, X } from "lucide-react";
+import { HELP_US_DECIDE_DESTINATION, INDIA_DESTINATION_GROUPS } from "@/data/weddings";
 import { formatINR } from "@/lib/utils";
 import { PostActions, PostHeader } from "./post-actions";
 
@@ -13,8 +14,13 @@ interface BudgetEstimatorModalProps {
 const DESTINATION_MULTIPLIER: Record<string, number> = {
   Udaipur: 1.15,
   Jaipur: 1.05,
+  Jodhpur: 1.1,
+  Mumbai: 1.12,
+  "Delhi NCR": 1.08,
+  "Bangalore (Bengaluru)": 1.0,
   Goa: 0.95,
   Kerala: 0.9,
+  Kochi: 0.92,
 };
 
 const TIER_BASE_PER_GUEST_NIGHT: Record<string, { label: string; rateLakhs: number }> = {
@@ -28,7 +34,7 @@ export function BudgetEstimatorModal({
   onOpenChange,
   onBookCall,
 }: BudgetEstimatorModalProps) {
-  const [destination, setDestination] = useState("Udaipur");
+  const [destination, setDestination] = useState(HELP_US_DECIDE_DESTINATION);
   const [tier, setTier] = useState<keyof typeof TIER_BASE_PER_GUEST_NIGHT>("palace");
   const [guests, setGuests] = useState(140);
   const [nights, setNights] = useState(2);
@@ -92,24 +98,35 @@ export function BudgetEstimatorModal({
             <div className="space-y-4">
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">
-                  Destination
+                  Destination (India)
                 </p>
-                <div className="grid grid-cols-4 gap-2">
-                  {Object.keys(DESTINATION_MULTIPLIER).map((city) => (
-                    <button
-                      key={city}
-                      type="button"
-                      onClick={() => setDestination(city)}
-                      className={`py-2 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
-                        destination === city
-                          ? "bg-primary text-primary-foreground border-primary"
-                          : "border-border hover:bg-muted text-foreground"
-                      }`}
-                    >
-                      {city}
-                    </button>
+                <select
+                  value={destination}
+                  onChange={(e) => setDestination(e.target.value)}
+                  className="w-full rounded-md border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                >
+                  <option value={HELP_US_DECIDE_DESTINATION}>
+                    ✨ {HELP_US_DECIDE_DESTINATION}
+                  </option>
+                  {INDIA_DESTINATION_GROUPS.map((group) => (
+                    <optgroup key={group.label} label={group.label}>
+                      {group.locations.map((loc) => (
+                        <option key={loc} value={loc}>
+                          {loc}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
-                </div>
+                  <option value="Multiple Locations Across India">
+                    Multiple Locations Across India
+                  </option>
+                </select>
+                {destination === HELP_US_DECIDE_DESTINATION && (
+                  <p className="text-[11px] text-muted-foreground mt-1.5 leading-relaxed">
+                    Not sure where to fix your event yet? We&apos;ll help you shortlist the
+                    best venues across India for your budget.
+                  </p>
+                )}
               </div>
 
               <div>
@@ -249,8 +266,8 @@ export function BudgetEstimatorCard({
               What Does Your Dream Palace Wedding Cost?
             </h2>
             <p className="text-xs text-white/75 leading-relaxed max-w-md">
-              Estimate room buyouts, décor production, cinema, and guest hospitality across
-              Udaipur, Jaipur, Goa, and Kerala in 15 seconds.
+              Estimate venue hospitality, décor production, cinema, and guest care across all
+              destinations in India in 15 seconds.
             </p>
           </div>
           <div className="w-11 h-11 rounded-full bg-amber-300/15 border border-amber-300/30 flex items-center justify-center shrink-0">
